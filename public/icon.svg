@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Sushi Go Scorekeeper</title>
+  <rect width="512" height="512" fill="#134d44"/>
+  <g fill="#205e51">
+    <path d="M0 56C92 46 145 0 245 0H0Zm512 400c-92 10-145 56-245 56h245Z"/>
+    <path d="M0 93C95 81 173 25 254 26c91 1 158 57 258 72v17c-103-13-178-72-258-72C173 43 98 99 0 110Zm512 326c-95 12-173 68-254 67-91-1-158-57-258-72v-17c103 13 178 72 258 72 81 0 156-56 254-67Z"/>
+  </g>
+  <circle cx="256" cy="256" r="152" fill="#1e6657" stroke="#35816c" stroke-width="4"/>
+  <path d="M142 292c0-19 15-36 38-41l124-25c21-4 39 7 46 27l10 28c9 24-4 51-32 58l-131 28c-27 6-55-15-55-42Z" fill="#fff0cb" stroke="#163d35" stroke-width="10" stroke-linejoin="round"/>
+  <path d="m163 325 9 4m14 15 9 3m21-17 10 3m25-8 10 3m28-12 10 2m22-14 9-4" fill="none" stroke="#dec29c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M136 251c-4-15 7-29 24-34l136-41c18-5 37 0 48 13l18 25c11 16 1 34-14 40-13 5-18-1-32 3l-132 40c-21 6-43-4-46-22Z" fill="#f18966" stroke="#163d35" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M165 230c20 8 37 24 43 45m1-58c20 9 37 24 43 45m1-58c20 8 37 24 43 45m1-58c19 7 31 18 38 32" fill="none" stroke="#ffd2aa" stroke-width="11" stroke-linecap="round"/>
+  <path d="M199 149v34m-17-17h34m115-27v24m-12-12h24" stroke="#f6c973" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="282" cy="145" r="5" fill="#f6c973"/>
+</svg>
