@@ -37,7 +37,7 @@ Opening a file from the Files app or using plain `http://` with your computer’
 
 ## Keep score
 
-- Start a game, then select each player and tap their cards. Remove individual cards from their tray or use **Undo**.
+- Start a game and tap the first player's cards. Use **Next player** to move through the trays, or tap a player tab to jump back. Remove individual cards from the tray or use **Undo**.
 - Link each Wasabi to the Nigiri it held in the physical game. Scoring does not infer a pairing from tap order.
-- Complete the round to see everyone’s breakdown. Use **Scoreboard** to review and edit rounds, change the round plan, or end the game. Pudding adjustments are applied only once the game is ended.
+- On the last player, tap **Complete round** to see everyone's breakdown. Tap **Edit round** on the summary to fix a missed card, or select any completed round in the **Scoreboard** to edit it later, even after ending the game. Corrections are saved and scores are recalculated automatically. Use the scoreboard to change the round plan or end the game; pudding adjustments apply only once the game is ended.
 - In **Game history**, export a JSON backup before clearing Safari data, changing the install URL, or switching devices. Import adds valid games without overwriting existing games with matching IDs. Browser storage may be cleared or evicted, and Safari and the installed app can have separate storage.
