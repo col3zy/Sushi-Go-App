@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import type { Game } from './game.ts'
 import { categories, scoreGame } from './scoring.ts'
 
@@ -32,7 +33,9 @@ function Chart({ game, rows }: { game: Game; rows: Result['rows'] }) {
   </section>
 }
 
-export function Scoreboard({ game, summary, edit }: { game: Game; summary?: number; edit: (i: number) => void }) {
+export function Scoreboard({ game, summary, edit, actions }: {
+  game: Game; summary?: number; edit: (i: number) => void; actions: ReactNode
+}) {
   const { rows, rounds } = scoreGame(game)
   const [roundIndex, setRoundIndex] = useState(summary ?? Math.max(0, rounds.length - 1))
   const [player, setPlayer] = useState<number | null>(null)
@@ -68,6 +71,7 @@ export function Scoreboard({ game, summary, edit }: { game: Game; summary?: numb
         </table>
       </div>
     </section>
+    {actions}
     {rounds.length > 0 && <>
       <section className="panel">
         <h2>Round breakdown</h2>

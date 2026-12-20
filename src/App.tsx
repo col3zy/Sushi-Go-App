@@ -82,13 +82,25 @@ export function App() {
       setOffline('Offline setup needs HTTPS (or localhost).')
       return
     }
-    let active = true
+    const lifetime = new AbortController()
     setOffline('Preparing offline play…')
     navigator.serviceWorker.register(`${base}sw.js`)
-      .then(() => navigator.serviceWorker.ready)
-      .then(() => { if (active) setOffline('Ready for offline play') })
-      .catch(() => { if (active) setOffline('Offline setup failed. Reload while online to try again.') })
-    return () => { active = false }
+      .then(registration => {
+        const worker = registration.installing
+        const check = () => {
+          if (!lifetime.signal.aborted && worker?.state === 'redundant' && !registration.active) {
+            setOffline('Offline setup failed. Reload while online to try again.')
+          }
+        }
+        worker?.addEventListener('statechange', check, { signal: lifetime.signal })
+        check()
+        return navigator.serviceWorker.ready
+      })
+      .then(() => { if (!lifetime.signal.aborted) setOffline('Ready for offline play') })
+      .catch(() => {
+        if (!lifetime.signal.aborted) setOffline('Offline setup failed. Reload while online to try again.')
+      })
+    return () => lifetime.abort()
   }, [])
 
   useEffect(() => {
@@ -225,15 +237,18 @@ export function App() {
       {page === 'history' && <>
         <section className="heading"><p className="eyebrow">Saved on this device</p><h1>Game history</h1></section>
         {!library.games.length && <p className="panel muted">No saved games yet.</p>}
-        <ul className="history">{library.games.map(entry => <li className="panel" key={entry.id}>
-          <h2>{entry.players.join(' · ')}</h2>
-          <p className="muted">{dateFormat.format(new Date(entry.createdAt))} · {entry.rounds.length}/{entry.planned} rounds · {entry.ended ? 'Finished' : 'In progress'}</p>
-          {entry.ended && <p>{scoreGame(entry).rows.filter(row => row.rank === 1).map(row => entry.players[row.player]).join(' & ')} · {scoreGame(entry).rows[0].total} pts</p>}
-          <div className="actions">
-            <button className="button" onClick={() => open(entry)}>{entry.ended ? 'View results' : 'Resume game'}</button>
-            <button className="button danger" onClick={() => deleteGame(entry)}>Delete</button>
-          </div>
-        </li>)}</ul>
+        <ul className="history">{library.games.map(entry => {
+          const winners = entry.ended ? scoreGame(entry).rows.filter(row => row.rank === 1) : []
+          return <li className="panel" key={entry.id}>
+            <h2>{entry.players.join(' · ')}</h2>
+            <p className="muted">{dateFormat.format(new Date(entry.createdAt))} · {entry.rounds.length}/{entry.planned} rounds · {entry.ended ? 'Finished' : 'In progress'}</p>
+            {!!winners.length && <p>{winners.map(row => entry.players[row.player]).join(' & ')} · {winners[0].total} pts</p>}
+            <div className="actions">
+              <button className="button" onClick={() => open(entry)}>{entry.ended ? 'View results' : 'Resume game'}</button>
+              <button className="button danger" onClick={() => deleteGame(entry)}>Delete</button>
+            </div>
+          </li>
+        })}</ul>
         <section className="panel"><h2>Local backup</h2>
           <p className="muted">Export your games before clearing Safari data or switching devices. Import adds games without replacing matching games.</p>
           <div className="actions">
@@ -249,9 +264,8 @@ export function App() {
       </>}
       {page === 'editor' && game && editorRound &&
         <Editor key={`${game.id}-${index}`} game={game} index={index} round={editorRound} update={updateRound} done={finishRound} />}
-      {page === 'scores' && game && <>
-        <Scoreboard key={`${game.id}-${summary ?? 'board'}`} game={game} summary={summary} edit={i => { setIndex(i); go('editor') }} />
-        <section className="panel">
+      {page === 'scores' && game &&
+        <Scoreboard key={`${game.id}-${summary ?? 'board'}`} game={game} summary={summary} edit={i => { setIndex(i); go('editor') }} actions={<section className="panel">
           <h2>Manage game</h2>
           <RoundPlan key={`${game.id}-${game.planned}`} game={game} save={planned => update({ ...game, planned })} />
           <div className="actions">
@@ -265,8 +279,7 @@ export function App() {
               {!!game.rounds.length && <button className="button" onClick={() => finishGame(game)}>End game</button>}
             </>}
           </div>
-        </section>
-      </>}
+        </section>} />}
     </main>
   </div>
 }
