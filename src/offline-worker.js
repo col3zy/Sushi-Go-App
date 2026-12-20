@@ -26,6 +26,8 @@ self.addEventListener('fetch', event => {
   if (!navigation && !assets.has(url.href)) return
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
-    return await cache.match(navigation ? shell : request) ?? fetch(request)
+    // These are fixed, same-origin build files, not header-negotiated responses.
+    // A module request can send Origin even when the precache request did not.
+    return await cache.match(navigation ? shell : url.href, { ignoreVary: true }) ?? fetch(request)
   })())
 })
