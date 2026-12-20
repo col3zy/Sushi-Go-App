@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { addCard, cards, isNigiri, kinds, MAX_CARDS, pairCard, removeCard } from './game.ts'
 import type { Game, Hand, Kind, Round } from './game.ts'
 import { scoreGame, scoreRound } from './scoring.ts'
@@ -19,7 +19,9 @@ type Props = {
 export function Editor({ game, round, index, update, done }: Props) {
   const [player, setPlayer] = useState(0)
   const [undo, setUndo] = useState<{ player: number; hand: Hand }[]>([])
+  const playerTabs = useRef<(HTMLButtonElement | null)[]>([])
   const editing = index < game.rounds.length
+  const canAdvance = !editing && player < game.players.length - 1
   const hand = round.hands[player]
   const score = scoreRound(round)[player]
   const cumulative = scoreGame(game).rows.find(row => row.player === player)!.subtotal
@@ -39,6 +41,15 @@ export function Editor({ game, round, index, update, done }: Props) {
     setPlayer(last.player)
   }
 
+  function advance() {
+    const next = player + 1
+    setPlayer(next)
+    window.scrollTo(0, 0)
+    const tab = playerTabs.current[next]
+    tab?.focus({ preventScroll: true })
+    tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+
   const usedNigiri = new Set(hand.pairs.map(pair => pair.nigiri))
   const tempuraLeft = counts.tempura % 2
   const sashimiLeft = counts.sashimi % 3
@@ -50,7 +61,8 @@ export function Editor({ game, round, index, update, done }: Props) {
     </section>
     <div className="entry-toolbar">
       <nav className="players" aria-label="Select player">
-        {game.players.map((name, i) => <button key={i} aria-pressed={i === player} onClick={() => setPlayer(i)}>
+        {game.players.map((name, i) => <button key={i} ref={tab => { playerTabs.current[i] = tab }}
+          aria-pressed={i === player} onClick={() => setPlayer(i)}>
           <strong>{name}</strong><small>{round.hands[i].cards.length} cards</small>
         </button>)}
       </nav>
@@ -110,7 +122,9 @@ export function Editor({ game, round, index, update, done }: Props) {
       </div>
     </section>
     <footer className="entry-footer">
-      <button className="button primary wide" onClick={done}>{editing ? 'Done editing' : 'Complete round'}</button>
+      <button className="button primary wide" onClick={canAdvance ? advance : done}>
+        {editing ? 'Done editing' : canAdvance ? 'Next player' : 'Complete round'}
+      </button>
     </footer>
   </>
 }

@@ -51,6 +51,9 @@ export function Scoreboard({ game, summary, edit, actions }: {
         summary !== undefined ? `Round ${summary + 1} summary` : 'Scoreboard'}</h1>
       <p className="muted">{game.ended ? `${winners[0].total} points after pudding${shifted ? ' · pudding changed the leader!' : ''}` :
         'Provisional standings. Pudding is scored only when the game ends.'}</p>
+      {summary !== undefined && <div>
+        <button className="button" onClick={() => edit(summary)}>Edit round {summary + 1}</button>
+      </div>}
     </section>
     <section className="panel">
       <h2>{game.ended ? 'Final rankings' : 'Current standings'}</h2>
@@ -83,6 +86,9 @@ export function Scoreboard({ game, summary, edit, actions }: {
             <option value="">All players</option>{game.players.map((name, i) => <option value={i} key={i}>{name}</option>)}
           </select></label>
         </div>
+        {roundIndex !== summary && <div className="actions">
+          <button className="button" onClick={() => edit(roundIndex)}>Edit round {roundIndex + 1}</button>
+        </div>}
         <div className="breakdowns">
           {rounds[roundIndex].map((score, i) => (player === null || player === i) &&
             <div key={i} className="breakdown">
@@ -91,7 +97,6 @@ export function Scoreboard({ game, summary, edit, actions }: {
                 {category === 'Pudding' && ` (${score.puddings} saved)`}</dt><dd>{score.points[category]}</dd></div>)}</dl>
             </div>)}
         </div>
-        <button className="button" onClick={() => edit(roundIndex)}>Edit round {roundIndex + 1}</button>
       </section>
       <Chart game={game} rows={rows} />
     </>}
