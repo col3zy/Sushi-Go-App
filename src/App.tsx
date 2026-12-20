@@ -250,7 +250,7 @@ export function App() {
           </li>
         })}</ul>
         <section className="panel"><h2>Local backup</h2>
-          <p className="muted">Export your games before clearing Safari data or switching devices. Import adds games without replacing matching games.</p>
+          <p className="muted">Export before clearing Safari data or switching devices. Backups contain player names and game history in plain JSON; keep them private. Import adds games without replacing matching games.</p>
           <div className="actions">
             <a className="button" href={backupUrl || undefined} download="sushi-go-backup.json">Export JSON</a>
             <button className="button" onClick={() => file.current?.click()}>Import JSON</button>

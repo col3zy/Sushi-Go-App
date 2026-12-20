@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      pages: read
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -25,7 +26,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Require a verified, HTTPS-only Pages custom domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_HOSTNAME: ${{ vars.PAGES_HOSTNAME }}
+        run: |
+          if [[ -z "$PAGES_HOSTNAME" ]] || ! gh api "repos/$GITHUB_REPOSITORY/pages" |
+            jq -e --arg host "$PAGES_HOSTNAME" '
+              .public == true and .protected_domain_state == "verified" and .https_enforced == true
+              and .cname == $host and ((.html_url // "" | rtrimstr("/")) == ("https://" + $host))
+            ' > /dev/null; then
+            echo "::error::Set PAGES_HOSTNAME to the verified public Pages custom domain and enable Enforce HTTPS before deploying."
+            exit 1
+          fi
       - run: npm run build
+        env:
+          PAGES_HOSTNAME: ${{ vars.PAGES_HOSTNAME }}
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: dist

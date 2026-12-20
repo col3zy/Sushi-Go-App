@@ -18,11 +18,14 @@ npm run preview
 
 ## Host on GitHub Pages
 
-**A private repository does not make its Pages site private.** On a personal account, publishing Pages from a private repository requires GitHub Pro, and the published app is public. Private Pages access requires an eligible GitHub Enterprise Cloud organization. Only the app files are published; games and player names stay on your device. If the app itself must stay private, use the Tailscale option below instead.
+**The site is public; the repository can stay private.** Publishing Pages from a private personal repository requires GitHub Pro. Anyone with the URL can use or copy the app. The app has no analytics and does not upload player names or games. [GitHub logs IP addresses](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) when visitors connect to Pages.
 
-1. Once the app and deployment workflow are on `main`, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-2. Under **Actions → Deploy to GitHub Pages**, choose **Run workflow** on `main`. The workflow runs the scoring tests and deploys only the production `dist/` folder. Run it again manually to publish updates.
-3. Use the deployment URL shown in the workflow or Pages settings. For this repository, the default public URL is `https://col3zy.github.io/Sushi-Go-App/`. Open it in Safari and follow the installation steps below.
+1. Pick a hostname you control and will use **only for this app**, such as `sushi.example.com`. A path on `col3zy.github.io` shares browser storage with other projects on that hostname and is not supported for deployment.
+2. [Verify the domain in your GitHub account](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages). Once the app and deployment workflow are on `main`, open the repository’s **Settings → Pages**, set **Source** to **GitHub Actions**, and add the custom hostname. Follow [GitHub’s DNS instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site): use an explicit CNAME for the chosen subdomain pointing to `col3zy.github.io` (no repository path or wildcard). Turn on **Enforce HTTPS** once the certificate is ready.
+3. In **Settings → Secrets and variables → Actions → Variables**, add `PAGES_HOSTNAME` with the exact custom hostname (no scheme or path). Under **Actions → Deploy to GitHub Pages**, choose **Run workflow** on `main`. The workflow checks the Pages settings, runs the tests, and rejects unexpected files before uploading the build. Repeat the workflow to publish updates.
+4. Open your custom HTTPS URL in Safari and follow the installation steps below. The published build will not open games or create saves on another origin. If you have existing saves at another address, export there first and import on the new site; the move does not erase the old copy.
+
+Never put exported backups or other private files in `public/` or commit them to the repository. Unpublishing the site does not remove copies that visitors already installed or cached. If the app itself must stay private, use the Tailscale option below instead.
 
 ## Install on iPhone
 
