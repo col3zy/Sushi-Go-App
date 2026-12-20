@@ -4,7 +4,7 @@ import { join, relative, sep } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
-import { publicOrigin, verifyBuildFiles } from './build/pages.ts'
+import { publicUrl, verifyBuildFiles } from './build/pages.ts'
 
 function offline(): Plugin {
   return {
@@ -38,7 +38,7 @@ function offline(): Plugin {
 
 export default defineConfig({
   base: './',
-  define: { __PUBLIC_ORIGIN__: JSON.stringify(publicOrigin(process.env.PAGES_HOSTNAME)) },
+  define: { __PUBLIC_URL__: JSON.stringify(publicUrl(process.env.PAGES_HOSTNAME)) },
   build: { target: 'safari16.4' },
   plugins: [react(), offline()],
 })

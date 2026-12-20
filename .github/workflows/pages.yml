@@ -13,6 +13,8 @@ jobs:
   build:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    env:
+      PAGES_HOSTNAME: col3zy.github.io
     permissions:
       contents: read
       pages: read
@@ -26,22 +28,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Require a verified, HTTPS-only Pages custom domain
+      - name: Check the default HTTPS Pages project URL
         env:
           GH_TOKEN: ${{ github.token }}
-          PAGES_HOSTNAME: ${{ vars.PAGES_HOSTNAME }}
         run: |
-          if [[ -z "$PAGES_HOSTNAME" ]] || ! gh api "repos/$GITHUB_REPOSITORY/pages" |
-            jq -e --arg host "$PAGES_HOSTNAME" '
-              .public == true and .protected_domain_state == "verified" and .https_enforced == true
-              and .cname == $host and ((.html_url // "" | rtrimstr("/")) == ("https://" + $host))
+          if ! gh api "repos/$GITHUB_REPOSITORY/pages" |
+            jq -e --arg url "https://$PAGES_HOSTNAME/Sushi-Go-App" '
+              .public == true and .https_enforced == true and (.cname // "") == ""
+              and ((.html_url // "" | rtrimstr("/")) == $url)
             ' > /dev/null; then
-            echo "::error::Set PAGES_HOSTNAME to the verified public Pages custom domain and enable Enforce HTTPS before deploying."
+            echo "::error::In Settings → Pages, select GitHub Actions, remove any custom domain, and enable HTTPS for the default Pages URL."
             exit 1
           fi
       - run: npm run build
-        env:
-          PAGES_HOSTNAME: ${{ vars.PAGES_HOSTNAME }}
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
         with:
           path: dist
