@@ -22,6 +22,8 @@ self.addEventListener('fetch', event => {
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
+  // SVG <use> references can reach the worker with a symbol fragment.
+  url.hash = ''
   const navigation = request.mode === 'navigate' && (url.origin + url.pathname === scope || url.origin + url.pathname === shell)
   if (!navigation && !assets.has(url.href)) return
   event.respondWith((async () => {
