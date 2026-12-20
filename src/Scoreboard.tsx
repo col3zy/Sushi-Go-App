@@ -1,0 +1,95 @@
+import { useId, useState } from 'react'
+import type { Game } from './game.ts'
+import { categories, scoreGame } from './scoring.ts'
+
+const colors = ['#9b3c2b', '#156454', '#61529e', '#905411', '#285982']
+
+type Result = ReturnType<typeof scoreGame>
+
+function Chart({ game, rows }: { game: Game; rows: Result['rows'] }) {
+  const label = useId()
+  const steps = game.rounds.length
+  const max = Math.max(1, ...rows.map(row => row.subtotal))
+  const x = (i: number) => 38 + i * 288 / steps
+  const y = (score: number) => 120 - score * 99 / max
+  const ticks = [...new Set([0, ...Array.from({ length: Math.min(steps, 5) }, (_, i) =>
+    Math.round((i + 1) * steps / Math.min(steps, 5)))])]
+  return <section className="panel chart">
+    <h2>Score over time</h2>
+    <p className="muted">Cumulative round points, before pudding.</p>
+    <svg viewBox="0 0 348 150" role="img" aria-labelledby={label}>
+      <title id={label}>Cumulative points by round. Exact round values are in the scoreboard.</title>
+      <path d="M38 21V120H326" fill="none" stroke="#cec0ac" />
+      <text x="32" y="25" textAnchor="end">{max}</text>
+      <text x="32" y="124" textAnchor="end">0</text>
+      {ticks.map(i => <text key={i} x={x(i)} y="142" textAnchor="middle">{i === 0 ? 'Start' : `R${i}`}</text>)}
+      {rows.map(row => <g key={row.player} stroke={colors[row.player]} fill={colors[row.player]}>
+        <polyline fill="none" strokeWidth="2.5" points={row.cumulative.map((value, i) => `${x(i)},${y(value)}`).join(' ')} />
+        {row.cumulative.map((value, i) => <circle key={i} cx={x(i)} cy={y(value)} r={steps > 12 ? 1.4 : 3} />)}
+      </g>)}
+    </svg>
+    <ul className="legend">{game.players.map((name, i) => <li key={i}><span style={{ background: colors[i] }} />{name}</li>)}</ul>
+  </section>
+}
+
+export function Scoreboard({ game, summary, edit }: { game: Game; summary?: number; edit: (i: number) => void }) {
+  const { rows, rounds } = scoreGame(game)
+  const [roundIndex, setRoundIndex] = useState(summary ?? Math.max(0, rounds.length - 1))
+  const [player, setPlayer] = useState<number | null>(null)
+  const winners = rows.filter(row => row.rank === 1)
+  const winnerNames = winners.map(row => game.players[row.player]).join(' & ')
+  const lead = Math.max(...rows.map(row => row.subtotal))
+  const shifted = winners.some(row => row.subtotal < lead)
+  const signed = (value: number) => value > 0 ? `+${value}` : String(value)
+  return <>
+    <section className="heading">
+      <p className="eyebrow">{game.ended ? 'Final results' : summary !== undefined ? 'Round complete' : 'Game in progress'}</p>
+      <h1>{game.ended ? `${winnerNames} ${winners.length > 1 ? 'share the win' : 'wins'}` :
+        summary !== undefined ? `Round ${summary + 1} summary` : 'Scoreboard'}</h1>
+      <p className="muted">{game.ended ? `${winners[0].total} points after pudding${shifted ? ' · pudding changed the leader!' : ''}` :
+        'Provisional standings. Pudding is scored only when the game ends.'}</p>
+    </section>
+    <section className="panel">
+      <h2>{game.ended ? 'Final rankings' : 'Current standings'}</h2>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Standings table">
+        <table>
+          <thead><tr><th scope="col">Player</th>{rounds.map((_, i) => <th scope="col" key={i}>
+            <button className="text-button" onClick={() => { setRoundIndex(i); setPlayer(null) }}>R{i + 1}</button>
+          </th>)}<th scope="col">Subtotal</th><th scope="col">Puddings</th>
+          {game.ended && <><th scope="col">Pudding pts</th><th scope="col">Final</th></>}</tr></thead>
+          <tbody>{rows.map(row => <tr key={row.player} className={game.ended && row.rank === 1 ? 'winner' : undefined}>
+            <th scope="row"><button className="text-button" onClick={() => setPlayer(row.player)}>
+              {row.rank}. {game.players[row.player]}
+            </button></th>
+            {rounds.map((round, i) => <td key={i}>{round[row.player].total}</td>)}
+            <td><strong>{row.subtotal}</strong></td><td>{row.puddings}</td>
+            {game.ended && <><td>{signed(row.adjustment)}</td><td><strong>{row.total}</strong></td></>}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+    {rounds.length > 0 && <>
+      <section className="panel">
+        <h2>Round breakdown</h2>
+        <div className="fields">
+          <label>Round<select value={roundIndex} onChange={event => setRoundIndex(Number(event.target.value))}>
+            {rounds.map((_, i) => <option value={i} key={i}>Round {i + 1}</option>)}
+          </select></label>
+          <label>Player<select value={player ?? ''} onChange={event => setPlayer(event.target.value === '' ? null : Number(event.target.value))}>
+            <option value="">All players</option>{game.players.map((name, i) => <option value={i} key={i}>{name}</option>)}
+          </select></label>
+        </div>
+        <div className="breakdowns">
+          {rounds[roundIndex].map((score, i) => (player === null || player === i) &&
+            <div key={i} className="breakdown">
+              <h3>{game.players[i]} <span>{score.total} pts</span></h3>
+              <dl>{categories.map(category => <div key={category}><dt>{category}{category === 'Maki' && ` (${score.maki} icons)`}
+                {category === 'Pudding' && ` (${score.puddings} saved)`}</dt><dd>{score.points[category]}</dd></div>)}</dl>
+            </div>)}
+        </div>
+        <button className="button" onClick={() => edit(roundIndex)}>Edit round {roundIndex + 1}</button>
+      </section>
+      <Chart game={game} rows={rows} />
+    </>}
+  </>
+}
