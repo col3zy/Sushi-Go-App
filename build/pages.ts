@@ -6,12 +6,13 @@ const staticFiles = [
   'manifest.webmanifest',
 ]
 
-export function publicOrigin(hostname: string | undefined): string {
+export function publicUrl(hostname: string | undefined): string {
   if (hostname === undefined) return ''
+  if (hostname === 'col3zy.github.io') return `https://${hostname}/Sushi-Go-App/`
   const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
   if (hostname.length > 253 || !new RegExp(`^(?:${label}\\.)+[a-z]{2,63}$`).test(hostname) ||
       hostname === 'github.io' || hostname.endsWith('.github.io')) {
-    throw new Error('Public deployment requires a dedicated custom hostname, not a github.io project path.')
+    throw new Error('Public deployment requires a dedicated custom hostname or col3zy.github.io.')
   }
   return `https://${hostname}`
 }

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { publicOrigin, verifyBuildFiles } from '../build/pages.ts'
+import { publicUrl, verifyBuildFiles } from '../build/pages.ts'
 
-test('public build pins a dedicated HTTPS origin; local builds need no hostname', () => {
-  assert.equal(publicOrigin(undefined), '')
-  assert.equal(publicOrigin('sushi.example.com'), 'https://sushi.example.com')
+test('public build pins the HTTPS project URL or a dedicated hostname; local builds need neither', () => {
+  assert.equal(publicUrl(undefined), '')
+  assert.equal(publicUrl('col3zy.github.io'), 'https://col3zy.github.io/Sushi-Go-App/')
+  assert.equal(publicUrl('sushi.example.com'), 'https://sushi.example.com')
   for (const host of ['', 'example.com:443', 'https://example.com', 'example.com/foo',
-    'user.github.io', 'github.io', 'example.com\n', '127.0.0.1']) {
-    assert.throws(() => publicOrigin(host))
+    'user.github.io', 'github.io', 'col3zy.github.io/Other-App', 'example.com\n', '127.0.0.1']) {
+    assert.throws(() => publicUrl(host))
   }
 })
 
