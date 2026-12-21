@@ -106,6 +106,11 @@ table { width: 100%; border-collapse: collapse; text-align: right; font-size: .8
 th, td { padding: .32rem .45rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th:first-child { text-align: left; max-width: 10rem; white-space: normal; overflow-wrap: anywhere; }
 th:first-child .text-button { text-align: left; overflow-wrap: anywhere; }
+.final-rankings { table-layout: fixed; }
+.final-rankings th, .final-rankings td { padding-inline: .25rem; }
+.final-rankings th:not(:first-child) { width: 2rem; }
+.final-rankings th:last-child { width: 3rem; }
+.final-rankings th:first-child .text-button { display: block; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .winner { background: #e1efdf; }
 .text-button { min-height: 44px; padding: 0; border: 0; background: transparent; color: #254f40; font-weight: 750; text-decoration: underline; text-underline-offset: .15rem; }
 .fields, .round-plan { display: flex; gap: .65rem; align-items: end; }

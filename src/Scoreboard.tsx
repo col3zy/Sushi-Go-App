@@ -58,21 +58,23 @@ export function Scoreboard({ game, summary, edit, actions }: {
     <section className="panel">
       <h2>{game.ended ? 'Final rankings' : 'Current standings'}</h2>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Standings table">
-        <table>
+        <table className={game.ended ? 'final-rankings' : undefined}
+          style={game.ended ? { minWidth: `${9 + rounds.length * 2}rem` } : undefined}>
           <thead><tr><th scope="col">Player</th>{rounds.map((_, i) => <th scope="col" key={i}>
             <button className="text-button" onClick={() => { setRoundIndex(i); setPlayer(null) }}>R{i + 1}</button>
-          </th>)}<th scope="col">Subtotal</th><th scope="col">Puddings</th>
-          {game.ended && <><th scope="col">Pudding pts</th><th scope="col">Final</th></>}</tr></thead>
+          </th>)}{!game.ended && <><th scope="col">Subtotal</th><th scope="col">Puddings</th></>}
+          {game.ended && <><th scope="col"><abbr title="Pudding points">P</abbr></th><th scope="col">Final</th></>}</tr></thead>
           <tbody>{rows.map(row => <tr key={row.player} className={game.ended && row.rank === 1 ? 'winner' : undefined}>
-            <th scope="row"><button className="text-button" onClick={() => setPlayer(row.player)}>
+            <th scope="row"><button className="text-button" title={game.players[row.player]} onClick={() => setPlayer(row.player)}>
               {row.rank}. {game.players[row.player]}
             </button></th>
             {rounds.map((round, i) => <td key={i}>{round[row.player].total}</td>)}
-            <td><strong>{row.subtotal}</strong></td><td>{row.puddings}</td>
+            {!game.ended && <><td><strong>{row.subtotal}</strong></td><td>{row.puddings}</td></>}
             {game.ended && <><td>{signed(row.adjustment)}</td><td><strong>{row.total}</strong></td></>}
           </tr>)}</tbody>
         </table>
       </div>
+      {game.ended && <p className="muted"><small>P = pudding points.</small></p>}
     </section>
     {actions}
     {rounds.length > 0 && <>
