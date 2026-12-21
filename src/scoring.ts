@@ -98,7 +98,7 @@ export function cardInsights(game: Game) {
       { label: cards.chopsticks, count: counts.chopsticks, points: 0 },
       { label: cards.pudding, count: counts.pudding, points: rows.find(row => row.player === player)!.adjustment },
     ].map(entry => ({ ...entry, average: entry.count ? entry.points / entry.count : null }))
-    const collected = entries.filter(entry => entry.count > 0)
+    const collected = entries.filter(entry => entry.count > 0 && entry.label !== cards.chopsticks)
       .map(entry => ({
         ...entry,
         normalized: entry.label === cards.pudding,

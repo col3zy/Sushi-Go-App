@@ -132,10 +132,26 @@ test('card insight attribution preserves final totals and uses all Wasabi and Ma
   assert.deepEqual(stats[0].favourites, ['wasabi', 'pudding'])
   assert.deepEqual(stats[0].mostImpactful.map(row => [row.label, row.comparisonAverage]), [['Pudding', 6]])
   assert.deepEqual(entry(2, 'Pudding'), { label: 'Pudding', count: 0, points: -6, average: null })
-  assert.deepEqual(stats[2].leastImpactful.map(row => row.label), ['Chopsticks'])
+  assert.deepEqual(stats[2].mostImpactful, [])
+  assert.deepEqual(stats[2].leastImpactful, [])
+  assert.deepEqual(stats[2].favourites, ['chopsticks'])
+  assert.deepEqual(entry(2, 'Chopsticks'), { label: 'Chopsticks', count: 1, points: 0, average: 0 })
   for (const row of scoreGame(game).rows) {
     assert.equal(stats[row.player].entries.reduce((sum, item) => sum + item.points, 0), row.total)
   }
+})
+
+test('Chopsticks never participates in impact highlights, including zero-point ties', () => {
+  const game = {
+    ...newGame('chopsticks-impact', '', ['A', 'B'], 1),
+    rounds: [round(hand('chopsticks', 'squid'), hand('chopsticks', 'tempura', 'wasabi'))],
+    ended: true,
+  }
+  const [first, second] = cardInsights(game)
+  assert.deepEqual(first.mostImpactful.map(entry => entry.label), ['Squid Nigiri'])
+  assert.deepEqual(first.leastImpactful.map(entry => entry.label), ['Squid Nigiri'])
+  assert.deepEqual(second.mostImpactful.map(entry => entry.label), ['Tempura', 'Wasabi'])
+  assert.deepEqual(second.leastImpactful.map(entry => entry.label), ['Tempura', 'Wasabi'])
 })
 
 test('card insights handle empty collections, negative pudding averages, and edited saved games', () => {
