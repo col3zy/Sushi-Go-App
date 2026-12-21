@@ -1,4 +1,4 @@
-import { kinds, nigiri, isNigiri, validPairs } from './game.ts'
+import { cards, kinds, nigiri, isNigiri, validPairs } from './game.ts'
 import type { Game, Hand, Kind, Round } from './game.ts'
 
 export const categories = ['Tempura', 'Sashimi', 'Dumplings', 'Nigiri', 'Wasabi bonus', 'Maki', 'Chopsticks', 'Pudding'] as const
@@ -77,4 +77,43 @@ export function scoreGame(game: Game) {
   const rounds = game.rounds.map(scoreRound)
   const counts = game.players.map((_, i) => rounds.reduce((sum, round) => sum + round[i].puddings, 0))
   return { rounds, rows: standings(rounds.map(round => round.map(hand => hand.total)), counts, game.ended) }
+}
+
+export function cardInsights(game: Game) {
+  const { rounds, rows } = scoreGame(game)
+  return game.players.map((_, player) => {
+    const counts = Object.fromEntries(kinds.map(kind => [
+      kind, rounds.reduce((sum, round) => sum + round[player].counts[kind], 0),
+    ])) as Record<Kind, number>
+    const sum = (category: Category) => rounds.reduce((total, round) => total + round[player].points[category], 0)
+    const entries = [
+      { label: cards.tempura, count: counts.tempura, points: sum('Tempura') },
+      { label: cards.sashimi, count: counts.sashimi, points: sum('Sashimi') },
+      { label: cards.dumpling, count: counts.dumpling, points: sum('Dumplings') },
+      { label: 'Maki rolls', count: counts.maki1 + counts.maki2 + counts.maki3, points: sum('Maki') },
+      ...(['egg', 'salmon', 'squid'] as const).map(kind => ({
+        label: cards[kind], count: counts[kind], points: counts[kind] * nigiri[kind],
+      })),
+      { label: cards.wasabi, count: counts.wasabi, points: sum('Wasabi bonus') },
+      { label: cards.chopsticks, count: counts.chopsticks, points: 0 },
+      { label: cards.pudding, count: counts.pudding, points: rows.find(row => row.player === player)!.adjustment },
+    ].map(entry => ({ ...entry, average: entry.count ? entry.points / entry.count : null }))
+    const collected = entries.filter(entry => entry.count > 0)
+      .map(entry => ({
+        ...entry,
+        normalized: entry.label === cards.pudding,
+        comparisonAverage: (entry.points + (entry.label === cards.pudding ? 6 : 0)) / entry.count,
+      }))
+    const averages = collected.map(entry => entry.comparisonAverage)
+    const most = Math.max(...averages)
+    const least = Math.min(...averages)
+    const favouriteCount = Math.max(...Object.values(counts))
+    return {
+      counts, entries,
+      totalCards: Object.values(counts).reduce((a, b) => a + b, 0),
+      favourites: kinds.filter(kind => counts[kind] > 0 && counts[kind] === favouriteCount),
+      mostImpactful: collected.filter(entry => entry.comparisonAverage === most),
+      leastImpactful: collected.filter(entry => entry.comparisonAverage === least),
+    }
+  })
 }
