@@ -1,11 +1,50 @@
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Game } from './game.ts'
-import { categories, scoreGame } from './scoring.ts'
+import { cards } from './game.ts'
+import { cardInsights, categories, scoreGame } from './scoring.ts'
 
 const colors = ['#9b3c2b', '#156454', '#61529e', '#905411', '#285982']
 
 type Result = ReturnType<typeof scoreGame>
+
+function CardInsights({ game }: { game: Game }) {
+  const insights = cardInsights(game)
+  const impact = (entries: typeof insights[number]['mostImpactful']) =>
+    entries.map(entry => entry.label).join(', ') + ` · ${entries[0].comparisonAverage.toFixed(2)} pts/card` +
+    (entries.some(entry => entry.normalized) ? ' (pudding normalized)' : '')
+  return <section className="panel card-insights">
+    <h2>Cards &amp; conversation</h2>
+    <p className="muted">Across all completed rounds. Favourite = most collected; impact = points per card, with pudding normalized. Ties share the spotlight.</p>
+    {insights.map((stats, player) => <article className="player-insights" key={player}>
+      <h3>{game.players[player]}</h3>
+      <p className="muted"><small>{stats.totalCards} cards collected</small></p>
+      {stats.totalCards > 0 ? <dl className="insight-highlights">
+        <div><dt>Favourite card</dt><dd>{stats.favourites.map(kind => cards[kind]).join(', ')}
+          {' · '}{stats.counts[stats.favourites[0]]} collected{stats.favourites.length > 1 ? ' each' : ''}</dd></div>
+        <div><dt>Most impactful</dt><dd>{impact(stats.mostImpactful)}</dd></div>
+        <div><dt>Least impactful</dt><dd>{impact(stats.leastImpactful)}</dd></div>
+      </dl> : <p className="muted">No cards recorded for this player.</p>}
+      <details>
+        <summary>All card counts &amp; points</summary>
+        <table className="card-totals">
+          <caption className="muted">Actual points for {game.players[player]} (before normalization)</caption>
+          <thead><tr><th scope="col">Card</th><th scope="col">Count</th><th scope="col">Pts/card</th></tr></thead>
+          <tbody>{stats.entries.map(entry => <tr key={entry.label}>
+            <th scope="row">{entry.label}
+              {entry.label === 'Maki rolls' && <small className="muted">
+                1-icon: {stats.counts.maki1} · 2-icon: {stats.counts.maki2} · 3-icon: {stats.counts.maki3}
+              </small>}
+              <small className="muted">{entry.points} pts total</small>
+            </th>
+            <td>{entry.count}</td><td>{entry.average === null ? '—' : entry.average.toFixed(2)}</td>
+          </tr>)}</tbody>
+        </table>
+      </details>
+    </article>)}
+    <p className="muted"><small>Sets score within each round, including cards that earned zero. Nigiri gets base points; Wasabi gets only the extra bonus. Maki impact combines all roll types. For impact only, pudding uses (final pudding points + 6) ÷ puddings collected, so a −6 penalty becomes 0. The tables show actual points. With no puddings, there is no per-card average. Chopsticks only counts cards left in the recorded trays, not earlier swaps or their strategic benefit.</small></p>
+  </section>
+}
 
 function Chart({ game, rows }: { game: Game; rows: Result['rows'] }) {
   const label = useId()
@@ -77,6 +116,7 @@ export function Scoreboard({ game, summary, edit, actions }: {
       {game.ended && <p className="muted"><small>P = pudding points.</small></p>}
     </section>
     {actions}
+    {game.ended && <CardInsights game={game} />}
     {rounds.length > 0 && <>
       <section className="panel">
         <h2>Round breakdown</h2>

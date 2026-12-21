@@ -122,6 +122,18 @@ th:first-child .text-button { text-align: left; overflow-wrap: anywhere; }
 .breakdown h3 span { white-space: nowrap; }
 .breakdown dl { margin: .4rem 0 0; font-size: .82rem; }
 .breakdown dd { margin: 0; font-variant-numeric: tabular-nums; }
+.player-insights { padding-block: .9rem; border-bottom: 1px solid var(--line); }
+.player-insights:last-of-type { margin-bottom: .75rem; }
+.insight-highlights { display: grid; gap: .55rem; margin: .75rem 0; font-size: .87rem; }
+.insight-highlights dt { color: var(--muted); font-size: .77rem; }
+.insight-highlights dd { margin: .1rem 0 0; font-weight: 750; overflow-wrap: anywhere; }
+.player-insights summary { min-height: 44px; padding-block: .7rem; cursor: pointer; color: var(--green); font-weight: 750; font-size: .87rem; }
+.card-totals { table-layout: fixed; font-variant-numeric: tabular-nums; }
+.card-totals caption { text-align: left; font-size: .77rem; padding-bottom: .4rem; overflow-wrap: anywhere; }
+.card-totals th, .card-totals td { padding-inline: .2rem; }
+.card-totals th:nth-child(2) { width: 3rem; }
+.card-totals th:last-child { width: 4.3rem; }
+.card-totals small { display: block; font-weight: 400; white-space: normal; }
 .chart svg { display: block; width: 100%; max-height: 18rem; }
 .chart text { fill: var(--muted); font: 11px system-ui, sans-serif; }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem .85rem; font-size: .82rem; }
