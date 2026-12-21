@@ -128,11 +128,13 @@ th:first-child .text-button { text-align: left; overflow-wrap: anywhere; }
 .insight-highlights dt { color: var(--muted); font-size: .77rem; }
 .insight-highlights dd { margin: .1rem 0 0; font-weight: 750; overflow-wrap: anywhere; }
 .player-insights summary { min-height: 44px; padding-block: .7rem; cursor: pointer; color: var(--green); font-weight: 750; font-size: .87rem; }
-.card-totals { table-layout: fixed; font-variant-numeric: tabular-nums; }
+.card-totals { table-layout: fixed; min-width: 19rem; font-variant-numeric: tabular-nums; }
 .card-totals caption { text-align: left; font-size: .77rem; padding-bottom: .4rem; overflow-wrap: anywhere; }
 .card-totals th, .card-totals td { padding-inline: .2rem; }
-.card-totals th:nth-child(2) { width: 3rem; }
-.card-totals th:last-child { width: 4.3rem; }
+.card-totals th:nth-child(2) { width: 3.4rem; }
+.card-totals th:nth-child(3) { width: 3.6rem; }
+.card-totals th:last-child { width: 5.6rem; }
+.card-totals thead .text-button { width: 100%; white-space: normal; text-align: inherit; }
 .card-totals small { display: block; font-weight: 400; white-space: normal; }
 .chart svg { display: block; width: 100%; max-height: 18rem; }
 .chart text { fill: var(--muted); font: 11px system-ui, sans-serif; }

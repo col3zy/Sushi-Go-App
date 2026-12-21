@@ -9,8 +9,18 @@ const colors = ['#9b3c2b', '#156454', '#61529e', '#905411', '#285982']
 type Result = ReturnType<typeof scoreGame>
 
 function CardInsights({ game }: { game: Game }) {
+  const [sort, setSort] = useState<{ column: 'label' | 'count' | 'points' | 'average'; ascending: boolean }>({
+    column: 'average', ascending: false,
+  })
+  const columns = [
+    { key: 'label', label: 'Card' },
+    { key: 'count', label: 'Count' },
+    { key: 'points', label: 'Points' },
+    { key: 'average', label: 'Pts/card' },
+  ] as const
   const insights = cardInsights(game)
   const impact = (entries: typeof insights[number]['mostImpactful']) =>
+    entries.length === 0 ? 'No eligible cards collected.' :
     entries.map(entry => entry.label).join(', ') + ` · ${entries[0].comparisonAverage.toFixed(2)} pts/card` +
     (entries.some(entry => entry.normalized) ? ' (pudding normalized)' : '')
   return <section className="panel card-insights">
@@ -27,22 +37,38 @@ function CardInsights({ game }: { game: Game }) {
       </dl> : <p className="muted">No cards recorded for this player.</p>}
       <details>
         <summary>All card counts &amp; points</summary>
+        <div className="table-scroll" tabIndex={0} role="region" aria-label={`Card totals for ${game.players[player]}`}>
         <table className="card-totals">
           <caption className="muted">Actual points for {game.players[player]} (before normalization)</caption>
-          <thead><tr><th scope="col">Card</th><th scope="col">Count</th><th scope="col">Pts/card</th></tr></thead>
-          <tbody>{stats.entries.map(entry => <tr key={entry.label}>
+          <thead><tr>{columns.map(column => <th key={column.key} scope="col"
+            aria-sort={sort.column === column.key ? (sort.ascending ? 'ascending' : 'descending') : undefined}>
+            <button className="text-button" onClick={() => setSort(current => ({
+              column: column.key, ascending: current.column === column.key ? !current.ascending : column.key === 'label',
+            }))}>
+              {column.label}{sort.column === column.key && <span aria-hidden="true">{sort.ascending ? ' ↑' : ' ↓'}</span>}
+            </button>
+          </th>)}</tr></thead>
+          <tbody>{[...stats.entries].sort((a, b) => {
+            const left = a[sort.column]
+            const right = b[sort.column]
+            if (left === null) return right === null ? a.label.localeCompare(b.label) : 1
+            if (right === null) return -1
+            const comparison = typeof left === 'string' && typeof right === 'string'
+              ? left.localeCompare(right) : Number(left) - Number(right)
+            return (sort.ascending ? comparison : -comparison) || a.label.localeCompare(b.label)
+          }).map(entry => <tr key={entry.label}>
             <th scope="row">{entry.label}
               {entry.label === 'Maki rolls' && <small className="muted">
                 1-icon: {stats.counts.maki1} · 2-icon: {stats.counts.maki2} · 3-icon: {stats.counts.maki3}
               </small>}
-              <small className="muted">{entry.points} pts total</small>
             </th>
-            <td>{entry.count}</td><td>{entry.average === null ? '—' : entry.average.toFixed(2)}</td>
+            <td>{entry.count}</td><td>{entry.points}</td><td>{entry.average === null ? '—' : entry.average.toFixed(2)}</td>
           </tr>)}</tbody>
         </table>
+        </div>
       </details>
     </article>)}
-    <p className="muted"><small>Sets score within each round, including cards that earned zero. Nigiri gets base points; Wasabi gets only the extra bonus. Maki impact combines all roll types. For impact only, pudding uses (final pudding points + 6) ÷ puddings collected, so a −6 penalty becomes 0. The tables show actual points. With no puddings, there is no per-card average. Chopsticks only counts cards left in the recorded trays, not earlier swaps or their strategic benefit.</small></p>
+    <p className="muted"><small>Tap a column heading to sort every player's card table; tap it again to reverse the order. Sets score within each round, including cards that earned zero. Nigiri gets base points; Wasabi gets only the extra bonus. Maki impact combines all roll types. For impact only, pudding uses (final pudding points + 6) ÷ puddings collected, so a −6 penalty becomes 0. The tables show actual points. With no puddings, there is no per-card average. Chopsticks is excluded from impact highlights and only counts cards left in the recorded trays, not earlier swaps or their strategic benefit.</small></p>
   </section>
 }
 
